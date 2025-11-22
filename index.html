@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zhicheng Yu | OpenSesame Vision</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Configure Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'os-primary': '#10b981',
+                        'os-dark': '#064e3b',
+                        'os-accent': '#34d399',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        heading: ['Outfit', 'sans-serif'],
+                    },
+                    animation: {
+                        'blob': 'blob 7s infinite',
+                        'fade-in-up': 'fadeInUp 0.8s ease-out forwards',
+                        'cursor': 'cursor .75s step-end infinite',
+                    },
+                    keyframes: {
+                        blob: {
+                            '0%': { transform: 'translate(0px, 0px) scale(1)' },
+                            '33%': { transform: 'translate(30px, -50px) scale(1.1)' },
+                            '66%': { transform: 'translate(-20px, 20px) scale(0.9)' },
+                            '100%': { transform: 'translate(0px, 0px) scale(1)' },
+                        },
+                        fadeInUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        cursor: {
+                            '0%, 100%': { borderColor: 'transparent' },
+                            '50%': { borderColor: '#10b981' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #10b981; border-radius: 4px; }
+
+        /* Glassmorphism Card with 3D preserve */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+            /* Transition handles the reset, JS handles the active state */
+            transition: transform 0.1s ease-out, box-shadow 0.3s ease; 
+            transform-style: preserve-3d;
+            will-change: transform;
+        }
+        
+        /* Aurora Background */
+        .aurora-bg {
+            background-color: #f0fdf4;
+            background-image: 
+                radial-gradient(at 0% 0%, hsla(152, 66%, 85%, 1) 0px, transparent 50%),
+                radial-gradient(at 50% 0%, hsla(140, 70%, 90%, 1) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, hsla(160, 60%, 85%, 1) 0px, transparent 50%);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+        }
+
+        /* Confetti Canvas */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .delay-100 { animation-delay: 100ms; }
+        .delay-200 { animation-delay: 200ms; }
+        .delay-300 { animation-delay: 300ms; }
+        
+        /* Typing effect cursor */
+        .typing-cursor {
+            border-right: 3px solid #10b981;
+            animation: cursor 0.75s step-end infinite;
+            padding-right: 2px;
+        }
+    </style>
+</head>
+<body class="text-gray-700 antialiased selection:bg-os-primary selection:text-white overflow-x-hidden min-h-screen flex flex-col">
+
+    <canvas id="confetti-canvas"></canvas>
+    <div class="aurora-bg"></div>
+    
+    <!-- Floating blobs -->
+    <div class="fixed top-0 left-0 w-full h-full overflow-hidden -z-10 pointer-events-none">
+        <div class="absolute top-0 left-1/4 w-72 h-72 bg-emerald-300 rounded-full mix-blend-multiply filter blur-xl opacity-30 animate-blob"></div>
+        <div class="absolute top-0 right-1/4 w-72 h-72 bg-teal-300 rounded-full mix-blend-multiply filter blur-xl opacity-30 animate-blob animation-delay-2000"></div>
+        <div class="absolute -bottom-8 left-1/3 w-72 h-72 bg-green-300 rounded-full mix-blend-multiply filter blur-xl opacity-30 animate-blob animation-delay-4000"></div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="max-w-7xl mx-auto px-6 py-12 md:py-20 relative z-10 flex-grow">
+        
+        <!-- Header Section -->
+        <header class="text-center mb-16 animate-fade-in-up">
+            <div class="inline-block mb-4 px-4 py-1.5 bg-emerald-100 text-emerald-700 rounded-full text-sm font-semibold tracking-wide uppercase hover:scale-105 transition-transform cursor-default">
+                Application Portfolio
+            </div>
+            
+            <!-- Interactive Title -->
+            <div class="relative inline-block group">
+                <h1 onclick="triggerConfetti()" class="text-5xl md:text-7xl font-heading font-extrabold text-gray-900 tracking-tight mb-6 cursor-pointer select-none active:scale-95 transition-transform">
+                    Vision for <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 transition-all">OpenSesame</span>
+                    <span class="absolute -top-2 -right-6 text-2xl opacity-0 group-hover:opacity-100 transition-opacity animate-bounce">🎉</span>
+                </h1>
+                <p class="text-xs text-emerald-500 font-medium opacity-50 mt-[-1.5rem] mb-6">(Click me!)</p>
+            </div>
+
+            <!-- Typewriter effect container -->
+            <p class="max-w-2xl mx-auto text-xl text-gray-600 leading-relaxed h-16 md:h-auto">
+                <span id="typewriter" class="typing-cursor"></span>
+            </p>
+        </header>
+
+        <!-- Content Grid -->
+        <main class="grid gap-8 lg:grid-cols-3 items-stretch perspective-container">
+
+            <!-- Card 1 -->
+            <article class="glass-card rounded-2xl p-8 flex flex-col opacity-0 animate-fade-in-up delay-100" data-tilt>
+                <div class="w-14 h-14 bg-emerald-50 rounded-2xl flex items-center justify-center mb-6 text-emerald-600 shadow-sm">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                </div>
+                <h2 class="text-2xl font-heading font-bold text-gray-900 mb-4">Career Journey</h2>
+                <div class="space-y-4 text-gray-600 leading-relaxed flex-grow">
+                    <p>I see OpenSesame as a pivotal step in my long-term goal of <span class="bg-emerald-100 text-emerald-800 px-1 rounded font-medium">building technology that meaningfully improves lives</span>.</p>
+                    <p>I am particularly drawn to working at the intersection of <span class="font-semibold text-gray-800">engineering and EdTech</span>—an area where technical impact directly supports personal and professional development.</p>
+                </div>
+                <div class="mt-6 pt-6 border-t border-gray-100">
+                    <p class="text-sm font-medium text-emerald-700">Goal: Use full-stack skills to elevate careers globally.</p>
+                </div>
+            </article>
+
+            <!-- Card 2 -->
+            <article class="glass-card rounded-2xl p-8 flex flex-col opacity-0 animate-fade-in-up delay-200" data-tilt>
+                <div class="w-14 h-14 bg-teal-50 rounded-2xl flex items-center justify-center mb-6 text-teal-600 shadow-sm">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+                </div>
+                <h2 class="text-2xl font-heading font-bold text-gray-900 mb-4">Strengths & Impact</h2>
+                <div class="space-y-4 text-gray-600 leading-relaxed flex-grow">
+                    <p>I bring robust technical skills, including building scalable <span class="font-semibold text-gray-800">React/Flask systems</span>, integrating production APIs, and contributing to CI/CD pipelines.</p>
+                    <p>Beyond code, I offer a <span class="bg-teal-100 text-teal-800 px-1 rounded font-medium">learner's mindset and empathy</span>. Teaching Python taught me to approach engineering with clarity, focusing on intuitive solutions that genuinely help users.</p>
+                </div>
+                <div class="mt-6 pt-6 border-t border-gray-100">
+                    <p class="text-sm font-medium text-teal-700">Core Value: Adaptability, ownership, and reliable code.</p>
+                </div>
+            </article>
+
+            <!-- Card 3 -->
+            <article class="glass-card rounded-2xl p-8 flex flex-col opacity-0 animate-fade-in-up delay-300" data-tilt>
+                <div class="w-14 h-14 bg-indigo-50 rounded-2xl flex items-center justify-center mb-6 text-indigo-600 shadow-sm">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                </div>
+                <h2 class="text-2xl font-heading font-bold text-gray-900 mb-4">AI & Future of Work</h2>
+                <div class="space-y-4 text-gray-600 leading-relaxed flex-grow">
+                    <p>AI excites me because it can <span class="font-semibold text-gray-800">personalize learning at scale</span>. My sentiment analysis project showed me how AI interprets context—reading between the lines.</p>
+                    <p>AI will shape the future by helping people understand faster and learn smarter. It isn't just a tool; it will <span class="bg-indigo-100 text-indigo-800 px-1 rounded font-medium">guide, adapt, and elevate</span> how we grow.</p>
+                </div>
+                <div class="mt-6 pt-6 border-t border-gray-100">
+                    <p class="text-sm font-medium text-indigo-600">Vision: Personalized support exactly when needed.</p>
+                </div>
+            </article>
+
+        </main>
+
+        <footer class="mt-20 text-center opacity-0 animate-fade-in-up delay-300">
+            <div class="inline-flex items-center justify-center space-x-6 text-gray-500 mb-4">
+                <a href="https://www.linkedin.com/in/zhichengyu369/" target="_blank" class="hover:text-os-primary transition-colors flex items-center gap-2 group">
+                    <span class="font-medium group-hover:underline">LinkedIn</span>
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+                </a>
+                <span class="text-gray-300">|</span>
+                <a href="https://zhichengu1.github.io/" target="_blank" class="hover:text-os-primary transition-colors flex items-center gap-2 group">
+                    <span class="font-medium group-hover:underline">Portfolio</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                </a>
+            </div>
+            <p class="text-sm text-gray-400">Prepared by Zhicheng Yu</p>
+        </footer>
+    </div>
+
+    <script>
+        // --- Typewriter Effect ---
+        const textToType = "Exploring the intersection of engineering, education, and AI to shape the future of work.";
+        const typeWriterElement = document.getElementById('typewriter');
+        let charIndex = 0;
+
+        function typeWriter() {
+            if (charIndex < textToType.length) {
+                typeWriterElement.textContent += textToType.charAt(charIndex);
+                charIndex++;
+                setTimeout(typeWriter, 30); // Adjust speed here
+            } else {
+                // Remove cursor blinking animation after typing is done
+                typeWriterElement.classList.remove('typing-cursor');
+                typeWriterElement.style.borderRight = "none";
+            }
+        }
+        // Start typing after a short delay
+        setTimeout(typeWriter, 1000);
+
+
+        // --- 3D Tilt Effect (Vanilla JS) ---
+        document.querySelectorAll('[data-tilt]').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                
+                // Calculate rotation degrees
+                // Max rotation: +/- 5 degrees
+                const rotateX = ((y - centerY) / centerY) * -8; 
+                const rotateY = ((x - centerX) / centerX) * 8;
+
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+            });
+
+            card.addEventListener('mouseleave', () => {
+                // Reset
+                card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) scale3d(1, 1, 1)';
+            });
+        });
+
+
+        // --- Simple Confetti Effect ---
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function createParticle(x, y) {
+            const colors = ['#10b981', '#34d399', '#064e3b', '#f59e0b', '#3b82f6'];
+            return {
+                x: x,
+                y: y,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                radius: Math.random() * 4 + 2,
+                speedX: Math.random() * 6 - 3, // -3 to 3
+                speedY: Math.random() * -6 - 2, // Upward burst
+                gravity: 0.15,
+                friction: 0.98,
+                rotation: Math.random() * 360,
+                rotationSpeed: Math.random() * 10 - 5
+            };
+        }
+
+        function triggerConfetti() {
+            // Spawn particles from center or mouse position if available (using center here for simplicity)
+            const rect = document.querySelector('h1').getBoundingClientRect();
+            const originX = rect.left + rect.width / 2;
+            const originY = rect.top + rect.height / 2;
+
+            for (let i = 0; i < 100; i++) {
+                particles.push(createParticle(originX, originY));
+            }
+            
+            if (!isAnimating) {
+                isAnimating = true;
+                animateConfetti();
+            }
+        }
+
+        let isAnimating = false;
+
+        function animateConfetti() {
+            if (particles.length === 0) {
+                isAnimating = false;
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                return;
+            }
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            for (let i = 0; i < particles.length; i++) {
+                const p = particles[i];
+                
+                // Physics
+                p.speedY += p.gravity;
+                p.speedX *= p.friction;
+                p.x += p.speedX;
+                p.y += p.speedY;
+                p.rotation += p.rotationSpeed;
+
+                // Draw
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate((p.rotation * Math.PI) / 180);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.radius, -p.radius, p.radius * 2, p.radius * 2);
+                ctx.restore();
+
+                // Remove off-screen particles
+                if (p.y > canvas.height) {
+                    particles.splice(i, 1);
+                    i--;
+                }
+            }
+
+            requestAnimationFrame(animateConfetti);
+        }
+
+        // Trigger small confetti burst on load for fun
+        setTimeout(() => {
+           // triggerConfetti(); // Optional: auto trigger
+        }, 1000);
+
+    </script>
+</body>
+</html>
